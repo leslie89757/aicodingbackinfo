@@ -1,6 +1,6 @@
 ---
 name: gitlab-upload
-description: 把本地项目/目录上传、推送、转移到用户私有 GitLab（192.168.1.105）。当用户说"上传到我的 GitLab""推到私有仓库""创建 GitLab 项目""把这个项目放到 GitLab 群组"时使用。
+description: 把本地项目/目录上传、推送、转移到用户私有 GitLab（192.168.1.105），并把本地仓库加入 SourceTree 的指定分组。当用户说"上传到我的 GitLab""推到私有仓库""创建 GitLab 项目""把这个项目放到 GitLab 群组""导入到 SourceTree"时使用。
 ---
 
 # 上传项目到私有 GitLab
@@ -10,7 +10,7 @@ description: 把本地项目/目录上传、推送、转移到用户私有 GitLa
 - 局域网 Web/API：`http://192.168.1.105:8929`
 - 局域网 SSH：`ssh://git@192.168.1.105:2224`
 - 公网 frp 映射（GitLab 自报的 `web_url` 就是它）：Web `http://121.41.239.40:18929`，SSH `git@121.41.239.40:12224`
-- 已知群组：`myProject`（我的项目）、`guzqPrivate`（个人知识仓库）、`ailab`、`itbu`、`ops`、`projectmanager`
+- 已知群组：`myProject`（我的项目）、`guzqPrivate`（个人知识仓库）、`personal-project-share`（个人项目分享）、`course-materials`（课程资料）、`ailab`、`itbu`、`ops`、`projectmanager`
 - root 的 SSH 公钥已注册在本机 `~/.ssh`。`ssh -T -p 2224 git@192.168.1.105` 返回 `Welcome to GitLab, @root!` 即连通，不需要密码。
 
 ## 认证
@@ -63,12 +63,30 @@ description: 把本地项目/目录上传、推送、转移到用户私有 GitLa
    GET /api/v4/projects/<id>/repository/tree?recursive=true     # 确认文件列表，无敏感文件
    GET /api/v4/projects/<id>/repository/commits?per_page=1      # 确认提交在
    ```
-8. **回报**：给出 `http://192.168.1.105:8929/<full_path>`，说明哪些文件没有上传及原因。
+
+8. **导入 SourceTree（macOS 默认执行）**：
+   - 用户说“放在 XX 分组”时，`--group` 用 **SourceTree 的分组名**（通常就是用户说的中文名，如「个人项目」），不要拿 GitLab 的 `full_path` 代替。
+   - 上传、推送、验收成功后默认执行；用户明确说只要 GitLab、或机器没有 SourceTree 时跳过。
+   - 技能自带脚本已处理“SourceTree 运行中会被退出覆盖”的坑：
+     ```bash
+     python3 /Users/guzq/.claude/skills/gitlab-upload/add_to_sourcetree.py \
+       --repo "$PWD" --name "<项目显示名>" --group "<SourceTree 分组>"
+     ```
+   - 脚本行为：退出 SourceTree → 备份 `browser.plist` → 找/建分组 → 新增或移动 `STBrowserNode` 书签 → 重新启动 SourceTree → 输出 JSON。
+   - 返回 `conflict` 说明同一路径已在别的分组，需要加 `--move` 才会移动；返回 `exists` 说明已经在目标分组。
+   - 不想自动打开 SourceTree 可加 `--no-launch`。
+   - 验证：SourceTree 左侧目标分组下出现项目名，并显示 `main` 分支。
+
+9. **回报**：给出 `http://192.168.1.105:8929/<full_path>`，说明哪些文件没有上传及原因，以及 SourceTree 的分组和结果。
 
 ## 踩过的坑
 
 - 中文群组名：`full_path` 是拼音短路径（`我的项目` → `myProject`），URL 参数里的中文必须 urlencode。
+- 用户说“个人项目”时先 `GET /api/v4/groups` 精确匹配名称；没有完全同名的群组时**先问用户**，不要按“包含”关系擅自选「个人项目分享」。2026-12-02 就曾先放错到 `personal-project-share`，再转移到 `myProject`。
 - GitLab 返回的 `web_url` 是 frp 公网地址，本机/内网直接用 `192.168.1.105:8929` 更快。
 - 转移项目后旧的 `root/xxx` 地址失效，本地 `origin` 要同步 `git remote set-url`。
 - 新项目默认是保护分支时 push 可能被拒；本项目组（`myProject`）实测可以直接推 `main`。
 - 自动化环境里 `git add -A` 可能因潜在密钥泄露被拦截——显式添加就是正解，不是绕路。
+- **SourceTree 书签**：`~/Library/Application Support/SourceTree/browser.plist` 是 NSKeyedArchiver 的 `STBrowserNode` 图，分组是 `isLeaf=false`、`repositoryType=255`，仓库是 `isLeaf=true`、`repositoryType=1`，节点通过 `children` 数组和 `parent` 关联。
+- **SourceTree 运行中绝不能改 browser.plist**：它退出时会把内存里的书签写回，覆盖手动修改。必须先退出，再改，再启动；`add_to_sourcetree.py` 已封装这个顺序。
+- SourceTree 分组名和 GitLab 群组名可以不同；脚本的 `--group` 只认 SourceTree 里的分组显示名，分组不存在会自动创建。

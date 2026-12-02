@@ -6,7 +6,7 @@
 
 | 技能 | 用途 |
 | --- | --- |
-| [gitlab-upload](skills/gitlab-upload/SKILL.md) | 把本地项目上传/转移到私有 GitLab（192.168.1.105:8929，SSH 2224）：连通性检查、建项目、敏感文件筛查、推送与服务端验收 |
+| [gitlab-upload](skills/gitlab-upload/SKILL.md) | 把本地项目上传/转移到私有 GitLab（192.168.1.105:8929，SSH 2224）：连通性检查、建项目、敏感文件筛查、推送与服务端验收，并把本地仓库加入 SourceTree 指定分组 |
 
 ## 安装技能
 
@@ -22,3 +22,5 @@ cp -R skills/gitlab-upload ~/.claude/skills/
 ## 注意
 
 本仓库是私有仓库，但**任何密钥、密码、token 都不得提交**——需要凭据的技能只写获取方式（如环境变量 `GITLAB_TOKEN`），不写具体值。
+
+`gitlab-upload` 会调用同目录的 `add_to_sourcetree.py`，在推送完成后把本地仓库加入 SourceTree 的指定分组。SourceTree 运行时会先被退出并备份书签，脚本执行完再重新启动。
