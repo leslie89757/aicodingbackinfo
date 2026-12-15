@@ -4,7 +4,7 @@
 
 **沉淀，复用，进化。**
 
-<sub>41 skills · Claude Code · macOS · 私有</sub>
+<sub>42 skills · Claude Code · macOS · 私有</sub>
 
 </div>
 
@@ -17,7 +17,7 @@
 
 | | |
 | :--- | :--- |
-| **技能总数** | 41（自建 2 + 镜像 39） |
+| **技能总数** | 42（自建 3 + 镜像 39） |
 | **来源** | 自建；[Matt Pocock](https://github.com/mattpocock/skills)（MIT）；[XiaqiuOO](https://github.com/XiaqiuOO/interview-ready-skill)（收藏） |
 | **运行环境** | Claude Code（macOS） |
 | **同步** | GitLab（`origin`）+ GitHub（`github`），双私有远端 |
@@ -38,10 +38,11 @@ cp -R aicodingbackinfo/skills/github-upload ~/.claude/skills/
 
 ```mermaid
 graph LR
-    S[skills/] --> OWN[自建 · 2]
+    S[skills/] --> OWN[自建 · 3]
     S --> MIR[镜像 · 39]
     OWN --> G1[github-upload]
     OWN --> G2[gitlab-upload]
+    OWN --> G3[sourcetree-link]
     MIR --> E[Engineering · 20]
     MIR --> P[Productivity · 7]
     MIR --> B[In-progress · 7]
@@ -55,6 +56,7 @@ graph LR
 | :--- | :--- |
 | [**github-upload**](skills/github-upload/SKILL.md) | 把本地项目变成 GitHub 私有仓库：查重、建仓、查密、推送、验收，一条龙 |
 | [**gitlab-upload**](skills/gitlab-upload/SKILL.md) | 同一套流水线，目标换成私有 GitLab（192.168.1.105），含项目转移与 SourceTree 书签处理 |
+| [**sourcetree-link**](skills/sourcetree-link/SKILL.md) | 把本地仓库加为 SourceTree 书签、放进指定分组：退出 → 备份 → 写 plist → 重启，支持干跑与移动 |
 
 ## 镜像技能
 
@@ -133,9 +135,10 @@ graph LR
 
 ```text
 .
-├── skills/                 # 41 个自包含技能，每个都是 SKILL.md + 附属文件
+├── skills/                 # 42 个自包含技能，每个都是 SKILL.md + 附属文件
 │   ├── github-upload/      # 自建：GitHub 发布流水线
 │   ├── gitlab-upload/      # 自建：GitLab 发布流水线（含 SourceTree 脚本）
+│   ├── sourcetree-link/    # 自建：SourceTree 书签链接（脚本 + 分组管理）
 │   ├── tdd/                # 镜像：测试驱动开发
 │   ├── code-review/        # 镜像：双轴代码审查
 │   └── ...
